@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, flash, redirect, url_for
-from .forms import SubmitVehicleForm
-from .models import DetailRequest
+from .forms import SubmitVehicleForm, NewSalespersonForm
+from .models import DetailRequest, Salesperson
 from . import db
 from datetime import datetime, date, time
 
@@ -54,3 +54,18 @@ def complete(id):
     db.session.commit()
     flash(f"Stock #{req.stock_number} marked complete.", "success")
     return redirect(url_for("main.index"))
+
+@bp.route("/newsalesperson", methods=["GET", "POST"])
+def new_salesperson():
+    form = NewSalespersonForm()
+    if form.validate_on_submit():
+        req = Salesperson(
+            name=form.name.data,
+            email=form.email.data
+        )
+        
+        db.session.add(req)
+        db.session.commit()
+        flash(f"{form.name.data} added.")
+        return redirect(url_for("main.submit"))
+    return render_template("salesperson.html", form=form)

@@ -1,8 +1,8 @@
 import datetime
 from flask_wtf import FlaskForm
-from wtforms import StringField, SelectField, TextAreaField, SubmitField
+from wtforms import EmailField, StringField, SelectField, TextAreaField, SubmitField
 from wtforms.fields import DateTimeLocalField
-from wtforms.validators import DataRequired, Length, Optional
+from wtforms.validators import DataRequired, Length, Optional, Email
 
 class SubmitVehicleForm(FlaskForm):
     stock_number = StringField("Stock # (after 32)", validators=[DataRequired(), Length(min=6, max=6)])
@@ -13,3 +13,8 @@ class SubmitVehicleForm(FlaskForm):
     due_time = DateTimeLocalField("Time Needed (If ASAP put the current time)", format="%Y-%m-%dT%H:%M", validators=[DataRequired()], default=datetime.datetime.now)
     notes = TextAreaField("Notes", validators=[Optional()])
     submit = SubmitField("Submit Vehicle")
+
+class NewSalespersonForm(FlaskForm):
+    name = StringField("Name (First and Last)", validators=[DataRequired()])
+    email = EmailField("Email", validators=[DataRequired(), Email()])
+    submit = SubmitField("Create New Salesman")
