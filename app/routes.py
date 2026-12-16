@@ -1,0 +1,56 @@
+from flask import Blueprint, render_template, flash, redirect, url_for
+from .forms import SubmitVehicleForm
+from .models import DetailRequest
+from . import db
+from datetime import datetime, date, time
+
+bp = Blueprint("main", __name__)
+
+@bp.route("/")
+def index():
+    start_of_today = datetime.combine(date.today(), time.min)
+
+    requests = (
+        DetailRequest.query
+        .filter(DetailRequest.status != "Done")
+        .order_by(DetailRequest.due_time)
+        .all()
+    )
+    completed = (
+        DetailRequest.query
+        .filter(DetailRequest.status == "Done",
+                DetailRequest.completed_at >= start_of_today)
+        .order_by(DetailRequest.completed_at.desc())
+        .all()
+    )
+    return render_template("index.html", requests = requests, completed = completed, today = datetime.now())
+
+
+@bp.route("/submit", methods=["GET", "POST"])
+def submit():
+    form = SubmitVehicleForm()
+    if form.validate_on_submit():
+        req = DetailRequest(
+            stock_number=form.stock_number.data,
+            model=form.model.data or None,
+            salesperson=form.salesperson.data,
+            customer=form.customer.data,
+            detail_type=form.detail_type.data,
+            due_time=form.due_time.data,
+            notes=form.notes.data or None,
+        )
+        
+        db.session.add(req)
+        db.session.commit()
+        flash(f"Stock #{form.stock_number.data} submitted.")
+        return redirect(url_for("main.index"))
+    return render_template("submit.html", form=form)
+
+@bp.route("/request/<int:id>/complete", methods=["POST"])
+def complete(id):
+    req = DetailRequest.query.get_or_404(id)
+    req.status = "Done"
+    req.completed_at = datetime.now()
+    db.session.commit()
+    flash(f"Stock #{req.stock_number} marked complete.", "success")
+    return redirect(url_for("main.index"))

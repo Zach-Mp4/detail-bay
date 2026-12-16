@@ -1,0 +1,15 @@
+from datetime import datetime
+from . import db
+
+class DetailRequest(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    stock_number = db.Column(db.String(6), nullable=False)
+    model = db.Column(db.String(100))
+    salesperson = db.Column(db.String(100), nullable=False)
+    customer = db.Column(db.String(100), nullable=False)
+    detail_type = db.Column(db.String(50), nullable=False)
+    due_time = db.Column(db.DateTime, nullable=False)
+    notes = db.Column(db.Text)
+    status = db.Column(db.String(20), nullable=False, default="Requested")
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    completed_at = db.Column(db.DateTime)

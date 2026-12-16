@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Board · Detail Bay{% endblock %}
+
+{% block content %}
+  <h1>Detail Board</h1>
+  <p class="text-muted">{{ today.strftime('%A, %B %d, %Y') }}</p>
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Time Needed</th><th>Stock #</th><th>Model</th>
+        <th>Type</th><th>Salesperson</th><th>Customer</th><th>Notes</th><th>Status</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in requests %}
+        <tr>
+          <td>
+            {% set d = r.due_time.date() %}
+            {% if d == today.date() %}
+              Today
+            {% elif (d - today.date()).days == 1 %}
+              Tomorrow
+            {% else %}
+              {{ r.due_time.strftime('%a %m/%d') }}
+            {% endif %}
+            {{ r.due_time.strftime('%I:%M %p') }}
+          </td>
+          <td>{{ r.stock_number }}</td>
+          <td>{{ r.model or '—' }}</td>
+          <td>{{ r.detail_type }}</td>
+          <td>{{ r.salesperson }}</td>
+          <td>{{ r.customer }}</td>
+          <td class="text-truncate" style="max-width: 200px;" title="{{ r.notes or '' }}">
+              {{ r.notes or '—' }}
+          </td>
+          <td><span class="badge bg-secondary">{{ r.status }}</span></td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('main.complete', id=r.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-success"
+                      onclick="return confirm('Mark stock #{{ r.stock_number }} complete?')">
+                Complete
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="text-center text-muted">No vehicles in the queue.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="h4 mt-5">Completed Today <span class="badge bg-success">{{ completed|length }}</span></h2>
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>Completed</th><th>Stock #</th><th>Model</th>
+        <th>Type</th><th>Salesperson</th><th>Customer</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in completed %}
+        <tr>
+          <td>{{ r.completed_at.strftime('%I:%M %p') }}</td>
+          <td>{{ r.stock_number }}</td>
+          <td>{{ r.model or '—' }}</td>
+          <td>{{ r.detail_type }}</td>
+          <td>{{ r.salesperson }}</td>
+          <td>{{ r.customer or '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted">Nothing completed yet today.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

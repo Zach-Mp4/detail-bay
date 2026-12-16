@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Board · Detail Bay{% endblock %}
+{% block content %}
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+    {{ form.salesperson.label(class="form-label") }}
+    {{ form.salesperson(class="form-control") }}
+    {% for error in form.salesperson.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+    <div class="mb-3">
+    {{ form.customer.label(class="form-label") }}
+    {{ form.customer(class="form-control") }}
+    {% for error in form.customer.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.stock_number.label(class="form-label") }}
+    {{ form.stock_number(class="form-control") }}
+    {% for error in form.stock_number.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.model.label(class="form-label") }}
+    {{ form.model(class="form-control") }}
+    {% for error in form.model.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.detail_type.label(class="form-label") }}
+    {{ form.detail_type(class="form-select") }}
+    {% for error in form.detail_type.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.due_time.label(class="form-label") }}
+    {{ form.due_time(class="form-control") }}
+    {% for error in form.due_time.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.notes.label(class="form-label") }}
+    {{ form.notes(class="form-control") }}
+    {% for error in form.notes.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+  {# repeat that block for each field; use class="form-select" for detail_type #}
+
+  {{ form.submit(class="btn btn-primary") }}
+</form>
+{% endblock %}
