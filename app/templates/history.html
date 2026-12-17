@@ -15,13 +15,19 @@
       </div>
       {% endif %}
 
-      <h2 class="h5 mt-4">
-        {% if r.completed_at.date() == today.date() %}
-          Today
-        {% else %}
-          {{ r.completed_at.strftime('%A, %B %d, %Y') }}
-        {% endif %}
-      </h2>
+      <div class="d-flex align-items-center justify-content-between mt-4 mb-2">
+        <h2 class="h5 mb-0">
+          {% if r.completed_at.date() == today.date() %}
+            Today
+          {% else %}
+            {{ r.completed_at.strftime('%A, %B %d, %Y') }}
+          {% endif %}
+        </h2>
+        <a class="btn btn-sm btn-outline-primary"
+           href="{{ url_for('main.export_day', day=r.completed_at.date().isoformat()) }}">
+          Export to Excel
+        </a>
+      </div>
       <div class="table-responsive">
         <table class="table table-sm table-striped align-middle">
           <thead>

@@ -1,8 +1,12 @@
-from flask import Blueprint, render_template, flash, redirect, url_for
+from io import BytesIO
+
+from flask import Blueprint, render_template, flash, redirect, url_for, send_file
+from openpyxl import Workbook
+from openpyxl.utils import get_column_letter
 from .forms import SubmitVehicleForm, NewSalespersonForm
 from .models import DetailRequest, Salesperson
 from . import db
-from datetime import datetime, date, time
+from datetime import datetime, date, time, timedelta
 
 bp = Blueprint("main", __name__)
 
@@ -89,3 +93,37 @@ def delete(id):
     db.session.commit()
     flash(f"Stock #{req.stock_number} deleted.", "success")
     return redirect(url_for("main.history"))
+
+@bp.route("/history/<day>/export")
+def export_day(day):
+    start = datetime.combine(date.fromisoformat(day), time.min)
+    end = start + timedelta(days=1)
+
+    rows = (
+        DetailRequest.query
+        .filter(DetailRequest.status == "Done",
+                DetailRequest.completed_at >= start,
+                DetailRequest.completed_at < end)
+        .order_by(DetailRequest.completed_at)
+        .all()
+    )
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = day
+    ws.append(["Completed", "Stock #", "Model", "Type", "Salesperson",
+               "Customer", "Notes", "Requested", "Due"])
+    for r in rows:
+        ws.append([r.completed_at, r.stock_number, r.model, r.detail_type,
+                   r.salesperson.name, r.customer, r.notes, r.created_at, r.due_time])
+
+    # Set every column to a width of 25
+    for col in range(1, ws.max_column + 1):
+        ws.column_dimensions[get_column_letter(col)].width = 25
+
+    buf = BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return send_file(buf, as_attachment=True,
+                     download_name=f"detail-history-{day}.xlsx",
+                     mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
