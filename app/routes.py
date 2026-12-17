@@ -71,3 +71,21 @@ def new_salesperson():
         flash(f"{form.name.data} added.")
         return redirect(url_for("main.submit"))
     return render_template("salesperson.html", form=form)
+
+@bp.route("/history")
+def history():
+    completed = (
+        DetailRequest.query
+        .filter(DetailRequest.status == "Done",)
+        .order_by(DetailRequest.completed_at.desc())
+        .all()
+    )
+    return render_template("history.html", completed = completed, today = datetime.now())
+
+@bp.route("/request/<int:id>/delete", methods=["POST"])
+def delete(id):
+    req = DetailRequest.query.get_or_404(id)
+    db.session.delete(req)
+    db.session.commit()
+    flash(f"Stock #{req.stock_number} deleted.", "success")
+    return redirect(url_for("main.history"))

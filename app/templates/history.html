@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}History · Detail Bay{% endblock %}
+
+{% block content %}
+  <h1>Detail History</h1>
+  <p class="text-muted">All completed vehicles, grouped by the day they were finished.</p>
+
+  {% for r in completed %}
+    {# Start a new heading and table whenever the completion date changes #}
+    {% if loop.changed(r.completed_at.date()) %}
+      {% if not loop.first %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <h2 class="h5 mt-4">
+        {% if r.completed_at.date() == today.date() %}
+          Today
+        {% else %}
+          {{ r.completed_at.strftime('%A, %B %d, %Y') }}
+        {% endif %}
+      </h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+          <thead>
+            <tr>
+              <th>Completed</th><th>Stock #</th><th>Model</th><th>Type</th>
+              <th>Salesperson</th><th>Customer</th><th>Notes</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+    {% endif %}
+
+            <tr>
+              <td>{{ r.completed_at.strftime('%I:%M %p') }}</td>
+              <td>{{ r.stock_number }}</td>
+              <td>{{ r.model or '—' }}</td>
+              <td>{{ r.detail_type }}</td>
+              <td>{{ r.salesperson.name }}</td>
+              <td>{{ r.customer or '—' }}</td>
+              <td class="text-truncate" style="max-width: 200px;" title="{{ r.notes or '' }}">
+                {{ r.notes or '—' }}
+              </td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('main.delete', id=r.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"
+                          onclick="return confirm('Permanently delete stock #{{ r.stock_number }}?')">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+
+    {% if loop.last %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  {% else %}
+    <p class="text-muted">No completed vehicles yet.</p>
+  {% endfor %}
+{% endblock %}
