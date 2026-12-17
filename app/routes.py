@@ -60,7 +60,9 @@ def complete(id):
     req.status = "Done"
     req.completed_at = datetime.now()
     db.session.commit()
-    try:
+
+    #Implement once email is ready
+    """try:
         msg = Message(
             subject=f"Stock #{req.stock_number} is ready",
             recipients=[req.salesperson.email],
@@ -70,7 +72,8 @@ def complete(id):
         )
         mail.send(msg)
     except Exception as e:
-        flash(f"Marked complete, but the email failed: {e}", "danger")
+        flash(f"Marked complete, but the email failed: {e}", "danger")"""
+    
     flash(f"Stock #{req.stock_number} marked complete.", "success")
     return redirect(url_for("main.index"))
 
