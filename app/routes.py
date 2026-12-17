@@ -29,11 +29,13 @@ def index():
 @bp.route("/submit", methods=["GET", "POST"])
 def submit():
     form = SubmitVehicleForm()
+    form.salesperson.choices = [(0, "Select salesperson…")] + [
+    (s.id, s.name) for s in Salesperson.query.order_by(Salesperson.name)]   
     if form.validate_on_submit():
         req = DetailRequest(
             stock_number=form.stock_number.data,
             model=form.model.data or None,
-            salesperson=form.salesperson.data,
+            salesperson_id=form.salesperson.data,
             customer=form.customer.data,
             detail_type=form.detail_type.data,
             due_time=form.due_time.data,

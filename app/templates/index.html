@@ -29,7 +29,7 @@
           <td>{{ r.stock_number }}</td>
           <td>{{ r.model or '—' }}</td>
           <td>{{ r.detail_type }}</td>
-          <td>{{ r.salesperson }}</td>
+          <td>{{ r.salesperson.name }}</td>
           <td>{{ r.customer }}</td>
           <td class="text-truncate" style="max-width: 200px;" title="{{ r.notes or '' }}">
               {{ r.notes or '—' }}
@@ -67,7 +67,7 @@
           <td>{{ r.stock_number }}</td>
           <td>{{ r.model or '—' }}</td>
           <td>{{ r.detail_type }}</td>
-          <td>{{ r.salesperson }}</td>
+          <td>{{ r.salesperson.name }}</td>
           <td>{{ r.customer or '—' }}</td>
         </tr>
       {% else %}
