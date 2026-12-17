@@ -5,8 +5,10 @@ from openpyxl import Workbook
 from openpyxl.utils import get_column_letter
 from .forms import SubmitVehicleForm, NewSalespersonForm
 from .models import DetailRequest, Salesperson
-from . import db
+from . import db, mail
 from datetime import datetime, date, time, timedelta
+from flask_mail import Message
+
 
 bp = Blueprint("main", __name__)
 
@@ -58,6 +60,17 @@ def complete(id):
     req.status = "Done"
     req.completed_at = datetime.now()
     db.session.commit()
+    try:
+        msg = Message(
+            subject=f"Stock #{req.stock_number} is ready",
+            recipients=[req.salesperson.email],
+            body=(f"{req.model or 'Vehicle'} (stock #{req.stock_number}) for "
+                  f"{req.customer} is detailed and ready.\n"
+                  f"Completed at {req.completed_at.strftime('%I:%M %p')}. This is an automated email and no response can be seen."),
+        )
+        mail.send(msg)
+    except Exception as e:
+        flash(f"Marked complete, but the email failed: {e}", "danger")
     flash(f"Stock #{req.stock_number} marked complete.", "success")
     return redirect(url_for("main.index"))
 
