@@ -33,6 +33,9 @@ def create_app():
     from .routes import bp
     app.register_blueprint(bp)
 
+    from .reports import init_reports
+    init_reports(app)
+
     
 
     csrf.init_app(app)

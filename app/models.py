@@ -20,3 +20,7 @@ class Salesperson(db.Model):
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100))
 
+class ReportLog(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    month = db.Column(db.String(7), unique=True, nullable=False)   # "2026-11"
+    sent_at = db.Column(db.DateTime, nullable=False, default=datetime.now)
