@@ -1,5 +1,7 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, send_file
-from .forms import SubmitVehicleForm, NewSalespersonForm
+from functools import wraps
+import os, hmac
+from flask import Blueprint, render_template, flash, redirect, session, url_for, send_file, request
+from .forms import HistoryLoginForm, SubmitVehicleForm, NewSalespersonForm
 from .models import DetailRequest, Salesperson
 from . import db, mail, reports
 from datetime import datetime, date, time, timedelta
@@ -88,7 +90,16 @@ def new_salesperson():
         return redirect(url_for("main.submit"))
     return render_template("salesperson.html", form=form)
 
+def history_login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not session.get("history_unlocked"):
+            return redirect(url_for("main.history_login", next=request.path))
+        return view(*args, **kwargs)
+    return wrapped
+
 @bp.route("/history")
+@history_login_required
 def history():
     completed = (
         DetailRequest.query
@@ -111,3 +122,19 @@ def export_day(day):
     buf, filename = reports.export_day(day)
     return send_file(buf, as_attachment=True, download_name=filename,
                      mimetype=reports.XLSX_MIMETYPE)
+
+
+@bp.route("/history/login", methods=["GET", "POST"])
+def history_login():
+    form = HistoryLoginForm()
+    if form.validate_on_submit():
+        if hmac.compare_digest(form.password.data, os.environ["HISTORY_PASSWORD"]):
+            session["history_unlocked"] = True
+            return redirect(request.args.get("next") or url_for("main.history"))
+        flash("Wrong password.", "danger")
+    return render_template("history_login.html", form=form)
+
+@bp.route("/history/logout")
+def history_logout():
+    session.pop("history_unlocked", None)
+    return redirect(url_for("main.index"))

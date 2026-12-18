@@ -1,6 +1,6 @@
 import datetime
 from flask_wtf import FlaskForm
-from wtforms import EmailField, StringField, SelectField, TextAreaField, SubmitField
+from wtforms import EmailField, StringField, SelectField, TextAreaField, SubmitField, PasswordField
 from wtforms.fields import DateTimeLocalField
 from wtforms.validators import DataRequired, Length, Optional, Email
 
@@ -18,3 +18,8 @@ class NewSalespersonForm(FlaskForm):
     name = StringField("Name (First and Last)", validators=[DataRequired()])
     email = EmailField("Email", validators=[DataRequired(), Email()])
     submit = SubmitField("Create New Salesman")
+
+
+class HistoryLoginForm(FlaskForm):
+    password = PasswordField("Password", validators=[DataRequired()])
+    submit = SubmitField("Unlock History")
