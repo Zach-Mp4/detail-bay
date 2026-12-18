@@ -2,13 +2,14 @@ import os
 from pathlib import Path
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
 from flask_wtf import CSRFProtect
 from dotenv import load_dotenv
 from flask_mail import Mail
-
 load_dotenv()
 mail = Mail()
 db = SQLAlchemy()
+migrate = Migrate()
 BASE_DIR = Path(__file__).resolve().parent.parent
 csrf = CSRFProtect()
 
@@ -25,13 +26,14 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{BASE_DIR / 'detailbay.db'}"
 
     db.init_app(app)
+    migrate.init_app(app, db)
+    from . import models
+
 
     from .routes import bp
     app.register_blueprint(bp)
 
-    with app.app_context():
-        from . import models
-        db.create_all()
+    
 
     csrf.init_app(app)
 
